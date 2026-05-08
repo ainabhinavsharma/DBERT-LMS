@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--bg-primary)',
+                        secondary: 'var(--bg-secondary)',
+                        card: 'var(--bg-card)',
+                        gold: 'var(--accent-gold)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+    <nav class="border-b border-white/5 bg-secondary/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-gold">DBERT <span class="text-white">MENTOR</span></h1>
+            <div class="flex items-center gap-6">
+                <span id="mentor_domain" class="text-xs bg-gold/10 text-gold px-3 py-1 rounded-full uppercase tracking-widest">...</span>
+                <button id="logout_btn" class="text-text-muted hover:text-white transition-colors">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        <header>
+            <h2 class="text-3xl font-bold">Welcome, <span id="mentor_name" class="text-gold">...</span></h2>
+            <p class="text-text-muted">Tracking progress for your domain mentees.</p>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-card p-6 rounded-md border border-white/5">
+                <p class="text-text-dim text-xs uppercase">Total Mentees</p>
+                <p id="stat_mentees" class="text-3xl font-bold text-gold">0</p>
+            </div>
+            <div class="bg-card p-6 rounded-md border border-white/5">
+                <p class="text-text-dim text-xs uppercase">Unreviewed Tasks</p>
+                <p id="stat_tasks" class="text-3xl font-bold text-amber-500">0</p>
+            </div>
+        </section>
+
+        <section class="bg-card rounded-md border border-white/5 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-white/5 text-xs text-text-dim uppercase">
+                    <tr>
+                        <th class="p-4">Intern Name</th>
+                        <th class="p-4">Intent</th>
+                        <th class="p-4">Tasks</th>
+                        <th class="p-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="mentee_table" class="divide-y divide-white/5 text-sm">
+                    <!-- Dynamic -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Mentee Details Modal -->
+    <div id="details_modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-card border border-white/10 w-full max-w-4xl max-h-[90vh] rounded-radius-lg flex flex-col">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center">
+                <div>
+                    <h3 id="modal_name" class="text-2xl font-bold">...</h3>
+                    <p id="modal_email" class="text-xs text-text-muted mt-1">...</p>
+                </div>
+                <button onclick="closeModal()" class="text-text-muted hover:text-white">✕</button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6 space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Skills -->
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold uppercase text-gold">Skill Matrix</h4>
+                        <div id="skill_list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- AI Usage -->
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold uppercase text-gold">AI Copilot Engagement</h4>
+                        <div id="ai_usage_summary" class="grid grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- Submissions -->
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold uppercase text-gold">Task Performance</h4>
+                    <div id="task_history" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        async function init() {
+            const stats = await fetch('/internship/mentor/dashboard-data').then(r => r.json());
+            document.getElementById('mentor_name').textContent = stats.data.mentor_name;
+            document.getElementById('mentor_domain').textContent = stats.data.domain;
+            document.getElementById('stat_mentees').textContent = stats.data.stats.total_mentees;
+            document.getElementById('stat_tasks').textContent = stats.data.stats.pending_tasks;
+
+            const mentees = await fetch('/internship/mentor/mentees-analytics').then(r => r.json());
+            const table = document.getElementById('mentee_table');
+            table.innerHTML = mentees.mentees.map(m => `
+                <tr>
+                    <td class="p-4 font-medium">${m.name}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-gold/10 text-gold uppercase">${m.intent_label}</span>
+                    </td>
+                    <td class="p-4 text-text-dim">${m.tasks_completed} Graded</td>
+                    <td class="p-4">
+                        <button class="text-gold hover:underline text-xs" onclick="viewMentee(${m.id})">Details</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.viewMentee = async (id) => {
+            const res = await fetch(`/internship/mentor/mentee-details/${id}`).then(r => r.json());
+            const d = res;
+            
+            document.getElementById('modal_name').textContent = d.intern.name;
+            document.getElementById('modal_email').textContent = d.intern.email;
+            
+            // Skills
+            const skillArea = document.getElementById('skill_list');
+            skillArea.innerHTML = d.skills.length ? d.skills.map(s => `
+                <div>
+                    <div class="flex justify-between text-[10px] mb-1 uppercase">
+                        <span>${s.name}</span>
+                        <span>Level ${s.level}</span>
+                    </div>
+                    <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                        <div class="h-full bg-gold transition-all" style="width: ${Math.min(100, s.level * 10)}%"></div>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-xs text-text-dim">No skill data yet.</p>';
+
+            // AI Usage
+            const aiArea = document.getElementById('ai_usage_summary');
+            aiArea.innerHTML = d.aiStats.map(s => `
+                <div class="bg-white/5 p-3 rounded">
+                    <p class="text-[10px] text-text-dim uppercase font-mono">${s.endpoint.split('/').pop()}</p>
+                    <p class="text-xl font-bold">${s.count}</p>
+                </div>
+            `).join('');
+
+            // Tasks
+            const taskArea = document.getElementById('task_history');
+            taskArea.innerHTML = d.submissions.map(s => `
+                <div class="flex justify-between items-center p-3 bg-white/5 rounded border border-white/5">
+                    <span class="text-xs font-medium">${s.task_title}</span>
+                    <div class="flex items-center gap-4">
+                        <span class="text-[10px] uppercase font-bold ${s.status === 'Graded' ? 'text-green-400' : 'text-amber-400'}">${s.status}</span>
+                        <span class="font-mono text-xs">${s.score}/100</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('details_modal').classList.remove('hidden');
+        };
+
+        window.closeModal = () => document.getElementById('details_modal').classList.add('hidden');
+
+        document.getElementById('logout_btn').onclick = async () => {
+            await fetch('/internship/logout', { method: 'POST' });
+            window.location.href = '/internship/';
+        };
+
+        init();
+    </script>
+</body>
+</html>

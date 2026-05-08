@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Status | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="p-8 max-w-2xl mx-auto space-y-12">
+    <header class="text-center">
+        <h1 class="text-3xl font-bold text-gold">Track Application</h1>
+        <p class="text-text-muted mt-2">Enter your registered email to check your status.</p>
+    </header>
+
+    <div class="bg-card p-6 rounded-md border border-white/10 space-y-6">
+        <div class="flex gap-2">
+            <input type="email" id="email_input" placeholder="you@example.com" class="flex-1 bg-black/40 border border-white/10 p-3 rounded outline-none focus:border-gold">
+            <button id="check_btn" class="px-6 py-3 bg-gold text-black font-bold rounded">Track</button>
+        </div>
+
+        <div id="status_result" class="space-y-4 hidden">
+            <!-- Results -->
+        </div>
+    </div>
+
+    <script type="module" src="/js/pages/status.js"></script>
+</body>
+</html>

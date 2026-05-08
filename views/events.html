@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Events | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="p-8 max-w-4xl mx-auto space-y-12">
+    <header class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gold">Upcoming Events</h1>
+        <a href="/internship/intern/dashboard" class="text-sm text-text-muted hover:text-white">← Dashboard</a>
+    </header>
+
+    <div id="event_list" class="grid gap-6">
+        <!-- Dynamic content -->
+    </div>
+
+    <script type="module">
+        async function fetchEvents() {
+            const res = await fetch('/internship/events').then(r => r.json());
+            const list = document.getElementById('event_list');
+            if (res.events.length === 0) {
+                list.innerHTML = '<p class="text-center text-text-dim py-12">No upcoming events scheduled. Stay tuned!</p>';
+                return;
+            }
+            list.innerHTML = res.events.map(e => `
+                <div class="bg-card p-6 rounded-md border border-white/5 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold">${e.title}</h3>
+                        <p class="text-text-muted text-sm mt-1">${e.description}</p>
+                        <div class="flex gap-4 mt-3 text-xs text-text-dim uppercase tracking-wider">
+                            <span>📅 ${e.event_date}</span>
+                            <span>📍 ${e.location}</span>
+                        </div>
+                    </div>
+                    <button class="px-6 py-2 bg-gold text-black font-bold rounded hover:bg-gold-hover transition-colors" onclick="register(${e.id})">
+                        Register
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.register = async (id) => {
+            const res = await fetch('/internship/events/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event_id: id })
+            }).then(r => r.json());
+
+            if (res.status === 'success') {
+                alert('Successfully registered!');
+            } else {
+                alert(res.message);
+            }
+        };
+
+        fetchEvents();
+    </script>
+</body>
+</html>

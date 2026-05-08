@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-secondary border-r border-white/5 space-y-2 p-4">
+        <h1 class="text-xl font-bold text-gold px-4 mb-8">DBERT ADMIN</h1>
+        <nav class="space-y-1">
+            <button onclick="showTab('dashboard')" class="w-full text-left p-3 rounded hover:bg-white/5 transition-colors">Dashboard</button>
+            <button onclick="showTab('applications')" class="w-full text-left p-3 rounded hover:bg-white/5 transition-colors">Applications</button>
+            <button onclick="showTab('economy')" class="w-full text-left p-3 rounded hover:bg-white/5 transition-colors">Economy & Payouts</button>
+            <button onclick="showTab('analytics')" class="w-full text-left p-3 rounded hover:bg-white/5 transition-colors text-gold font-medium">AI & Analytics</button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main_content" class="flex-1 p-8 space-y-8 overflow-y-auto">
+        <!-- Dynamic Tabs -->
+    </main>
+
+    <script type="module">
+        const tabs = {
+            dashboard: async () => {
+                const res = await fetch('/internship/admin/stats').then(r => r.json());
+                const funnelRes = await fetch('/internship/admin/analytics/funnel').then(r => r.json());
+                const s = res.stats;
+                const f = funnelRes.funnel;
+                return `
+                    <h2 class="text-3xl font-bold">System Statistics</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Applications</p>
+                            <p class="text-4xl font-bold">${f.total_applications}</p>
+                        </div>
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Verification Pending</p>
+                            <p class="text-4xl font-bold text-gold">${f.enrollments_pending}</p>
+                        </div>
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Active Interns</p>
+                            <p class="text-4xl font-bold text-green-500">${f.active_interns}</p>
+                        </div>
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Mentors</p>
+                            <p class="text-4xl font-bold">${s.mentors}</p>
+                        </div>
+                    </div>
+                `;
+            },
+            applications: async () => {
+                const res = await fetch('/internship/admin/applications').then(r => r.json());
+                return `
+                    <h2 class="text-3xl font-bold font-display">Pending Applications</h2>
+                    <div class="grid gap-4">
+                        ${res.applications.map(app => `
+                            <div class="p-4 bg-card border border-white/5 rounded flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-bold">${app.name}</h4>
+                                    <p class="text-xs text-text-muted">${app.email} • ${app.domain}</p>
+                                    <p class="text-[10px] text-text-dim mt-1">Ref: ${app.portfolio || 'N/A'}</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="reviewApp(${app.id}, 'Approved')" class="px-4 py-1.5 bg-green-600 text-white text-xs font-bold rounded">Approve</button>
+                                    <button onclick="reviewApp(${app.id}, 'Rejected')" class="px-4 py-1.5 bg-red-600 text-white text-xs font-bold rounded">Reject</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+            economy: async () => {
+                const res = await fetch('/internship/admin/analytics/economy-summary').then(r => r.json());
+                const e = res.economy;
+                return `
+                    <h2 class="text-3xl font-bold">Economy Overview</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Total Platform Value</p>
+                            <p class="text-3xl font-bold text-gold">🪙 ${e.total_platform_held || 0}</p>
+                        </div>
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Total Cash Liability</p>
+                            <p class="text-3xl font-bold text-green-500">💵 ${e.total_cash_held || 0}</p>
+                        </div>
+                        <div class="bg-card p-6 border border-white/5 rounded">
+                            <p class="text-xs text-text-dim uppercase">Total Disbursed</p>
+                            <p class="text-3xl font-bold text-white">💵 ${e.total_withdrawn || 0}</p>
+                        </div>
+                    </div>
+                    <div class="pt-8">
+                        <h3 class="text-xl font-bold mb-4">Pending Withdrawals</h3>
+                        <p class="text-text-dim text-sm italic">Switch to SQL Payouts module for details.</p>
+                    </div>
+                `;
+            },
+            analytics: async () => {
+                const res = await fetch('/internship/admin/analytics/ai-usage').then(r => r.json());
+                return `
+                    <h2 class="text-3xl font-bold">AI Usage & RLHF</h2>
+                    <div class="bg-card border border-white/5 rounded overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-white/5 text-xs text-text-dim">
+                                <tr>
+                                    <th class="p-4">Endpoint</th>
+                                    <th class="p-4">Provider</th>
+                                    <th class="p-4">Requests</th>
+                                    <th class="p-4">Avg Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${res.usage.map(u => `
+                                    <tr class="border-t border-white/5 text-sm">
+                                        <td class="p-4 font-mono font-bold text-gold">${u.endpoint}</td>
+                                        <td class="p-4">${u.provider}</td>
+                                        <td class="p-4">${u.count}</td>
+                                        <td class="p-4">${u.avg_rating ? u.avg_rating.toFixed(2) : 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pt-8">
+                        <button onclick="exportData()" class="px-6 py-3 bg-gold text-black font-bold rounded">Export Fine-tuning Data</button>
+                    </div>
+                `;
+            }
+        };
+
+        window.showTab = async (name) => {
+            const content = await tabs[name]();
+            document.getElementById('main_content').innerHTML = content;
+        };
+
+        window.exportData = async () => {
+            const res = await fetch('/internship/admin/analytics/export-training-data').then(r => r.json());
+            const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ai_training_data.json';
+            a.click();
+        };
+
+        showTab('dashboard');
+    </script>
+</body>
+</html>

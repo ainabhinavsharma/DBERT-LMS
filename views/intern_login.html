@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Login | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="max-w-md w-full bg-card p-8 rounded-md border border-white/10 space-y-8">
+        <header class="text-center">
+            <h1 class="text-2xl font-bold text-gold">DBERT <span class="text-white">INTERN</span></h1>
+            <p class="text-text-muted text-sm mt-2">Sign in to access your dashboard.</p>
+        </header>
+
+        <form id="login_form" class="space-y-6">
+            <div>
+                <label class="block text-xs text-text-dim mb-1 uppercase tracking-widest">Email Address</label>
+                <input type="email" name="email" required class="w-full bg-black/40 border border-white/10 p-3 rounded outline-none focus:border-gold">
+            </div>
+            <div>
+                <label class="block text-xs text-text-dim mb-1 uppercase tracking-widest">Password</label>
+                <input type="password" name="password" required class="w-full bg-black/40 border border-white/10 p-3 rounded outline-none focus:border-gold">
+            </div>
+            <button type="submit" class="w-full py-4 bg-gold text-black font-bold rounded hover:bg-gold-hover transition-colors">Sign In</button>
+        </form>
+
+        <footer class="text-center text-xs text-text-muted">
+            <p>Don't have an account? <a href="/internship/apply" class="text-gold hover:underline">Apply Now</a></p>
+        </footer>
+    </div>
+
+    <script type="module">
+        document.getElementById('login_form').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            const res = await fetch('/internship/intern/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(r => r.json());
+
+            if (res.status === 'success') {
+                window.location.href = '/internship/intern/dashboard';
+            } else {
+                alert(res.message);
+            }
+        };
+    </script>
+</body>
+</html>

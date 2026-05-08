@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Dashboard | DBERT LMS</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--bg-primary)',
+                        secondary: 'var(--bg-secondary)',
+                        card: 'var(--bg-card)',
+                        gold: 'var(--accent-gold)',
+                        'gold-soft': 'var(--accent-gold-soft)',
+                    },
+                    borderRadius: {
+                        'radius-md': 'var(--radius-md)',
+                        'radius-lg': 'var(--radius-lg)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', sans-serif; }
+        .gold-glow { box-shadow: 0 0 20px rgba(212, 175, 55, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+    <nav class="border-b border-white/5 bg-secondary/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-gold">DBERT <span class="text-white">LMS</span></h1>
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2 bg-gold-soft px-3 py-1 rounded-full border border-gold/20">
+                    <span class="text-gold">🪙</span>
+                    <span id="platform_balance" class="font-bold text-gold text-sm">0</span>
+                </div>
+                <button id="logout_btn" class="text-text-muted hover:text-white transition-colors">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        <!-- Header Section -->
+        <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h2 class="text-3xl font-bold">Welcome back, <span id="user_name" class="text-gold">Intern</span></h2>
+                <p class="text-text-muted mt-1">Domain: <span id="user_domain" class="text-white">...</span></p>
+            </div>
+            <div class="bg-card p-4 rounded-radius-lg border border-white/5 flex gap-8">
+                <div class="text-center">
+                    <p class="text-text-dim text-xs uppercase tracking-wider">Engagement</p>
+                    <p id="engagement_level" class="font-bold text-gold">...</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-text-dim text-xs uppercase tracking-wider">Attendance</p>
+                    <p id="attendance_status" class="font-bold">...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left: Course Progress -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-card rounded-radius-lg p-6 border border-white/5">
+                    <h3 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                        <span>📚</span> Active Courses
+                    </h3>
+                    <div id="course_list" class="space-y-4">
+                        <!-- Skeleton -->
+                        <div class="h-20 bg-white/5 animate-pulse rounded-md"></div>
+                    </div>
+                </div>
+
+                <!-- Active Content Display -->
+                <div id="content_view" class="hidden bg-card rounded-radius-lg p-6 border border-white/5 gold-glow transition-all">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <!-- Tutorial Section (AI Suggestions) -->
+                <div id="tutorial_section" class="hidden bg-card rounded-radius-lg p-6 border border-white/5 space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <span>🤖</span> Learning Lab
+                        </h3>
+                        <div id="tutorial_status" class="text-xs text-text-dim"></div>
+                    </div>
+                    <div id="tutorial_grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Tutorial Cards -->
+                    </div>
+                    <div id="rating_container"></div>
+                </div>
+            </div>
+
+            <!-- Right: Wallet & Sidebar -->
+            <div class="space-y-6">
+                <!-- Task Queue -->
+                <div class="bg-card rounded-radius-lg p-6 border border-white/5">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <span>🎯</span> Task Queue
+                    </h3>
+                    <div id="task_queue_list" class="space-y-3">
+                        <div class="h-12 bg-white/5 animate-pulse rounded"></div>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-radius-lg p-6 border border-white/5">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <span>🚀</span> Your Portfolio
+                    </h3>
+                    <div id="portfolio_summary" class="space-y-3">
+                        <p id="portfolio_headline" class="text-sm font-medium text-gold">...</p>
+                        <p id="portfolio_text" class="text-xs text-text-dim line-clamp-3">...</p>
+                        <div class="flex gap-2 pt-2">
+                            <button id="edit_portfolio_btn" class="flex-1 text-[10px] bg-white/5 border border-white/10 py-1.5 rounded uppercase font-bold hover:bg-white/10">Edit</button>
+                            <a id="view_portfolio_link" href="#" target="_blank" class="flex-1 text-center text-[10px] bg-gold/10 text-gold border border-gold/20 py-1.5 rounded uppercase font-bold hover:bg-gold/20">View</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-radius-lg p-6 border border-white/5">
+                    <h3 class="text-lg font-semibold mb-4">Earnings</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-md">
+                            <span class="text-text-muted">Cash Coins</span>
+                            <span id="cash_balance" class="text-xl font-bold text-green-500">💵 0</span>
+                        </div>
+                        <button id="withdraw_btn" class="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-md transition-colors text-sm font-medium">
+                            Withdraw Funds
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-radius-lg p-6 border border-white/5">
+                    <h3 class="text-lg font-semibold mb-4">Attendance Streak</h3>
+                    <div class="flex gap-2 justify-between">
+                        <!-- Dash of dots for streak? -->
+                        <div id="streak_viz" class="flex gap-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation for Mobile -->
+    <div class="fixed bottom-0 left-0 right-0 md:hidden bg-secondary border-t border-white/5 p-2 flex justify-around">
+        <!-- Icons for quick access -->
+    </div>
+
+    <!-- Modals -->
+    <div id="modal_overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-card border border-white/10 rounded-radius-lg p-6 w-full max-w-md shadow-2xl relative">
+            <button id="close_modal" class="absolute top-4 right-4 text-text-dim hover:text-white">&times;</button>
+            <div id="modal_content"></div>
+        </div>
+    </div>
+
+    <script type="module" src="/js/pages/internDashboard.js"></script>
+</body>
+</html>
